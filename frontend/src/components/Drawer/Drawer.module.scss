@@ -1,0 +1,77 @@
+@use '../../styles/variables' as v;
+
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: v.$sidebar-width;
+  z-index: v.$z-index-drawer;
+
+  width: 400px;
+  max-width: calc(100vw - v.$sidebar-width);
+
+  display: flex;
+  flex-direction: column;
+
+  border-right: 1px solid v.$color-border;
+  border-radius: 0 16px 16px 0;
+  background-color: v.$color-background;
+
+  overflow: hidden;
+  outline: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 24px;
+
+  h2 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 30px;
+  }
+}
+
+.close {
+  width: 32px;
+  height: 32px;
+
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+
+  font-size: 28px;
+  line-height: 32px;
+
+  &:hover {
+    background-color: v.$color-background-hover;
+  }
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 1100px) {
+  .drawer {
+    left: 72px;
+    max-width: calc(100vw - 72px);
+  }
+}
+
+@media (max-width: 600px) {
+  .drawer {
+    left: 0;
+    bottom: 60px;
+
+    width: 100%;
+    max-width: 100%;
+
+    border-radius: 0;
+  }
+}

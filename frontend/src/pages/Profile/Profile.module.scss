@@ -1,0 +1,265 @@
+@use '../../styles/variables' as v;
+
+.profile {
+  width: 100%;
+  max-width: 1196px;
+  min-height: 976px;
+
+  padding: 38px 24px 60px 170px;
+
+  color: v.$color-text;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+
+  min-height: 261px;
+}
+
+.avatarColumn {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 16px;
+  padding-left: 20px;
+}
+
+.avatarRing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 166px;
+  height: 166px;
+
+  padding: 3px;
+
+  border-radius: 50%;
+
+  background: linear-gradient(
+    35deg,
+    #ffcc00,
+    #ff7a00,
+    #ff0069,
+    #d300c5
+  );
+
+  img {
+    outline: 3px solid v.$color-white;
+  }
+}
+
+.information {
+  min-width: 0;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+
+  margin-bottom: 26px;
+}
+
+.username {
+  font-size: v.$font-size-lg;
+  font-weight: v.$font-weight-normal;
+  line-height: 26px;
+
+  overflow-wrap: anywhere;
+}
+
+.editButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: v.$profile-edit-button-width;
+  height: v.$button-height;
+
+  border-radius: v.$radius-lg;
+  background-color: v.$color-profile-background;
+
+  color: #000000;
+  font-size: v.$font-size-base;
+  font-weight: v.$font-weight-semibold;
+
+  text-decoration: none;
+
+  &:hover {
+    background-color: #dbdbdb;
+  }
+}
+
+.settingsButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  border: none;
+  border-radius: v.$radius-lg;
+  background: transparent;
+
+  color: v.$color-text;
+
+  &:hover {
+    background-color: v.$color-background-hover;
+  }
+}
+
+.statistics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 64px;
+
+  margin-bottom: 18px;
+
+  font-size: v.$font-size-md;
+
+  strong {
+    font-weight: v.$font-weight-semibold;
+  }
+}
+
+.bio {
+  max-width: 500px;
+
+  margin-bottom: 16px;
+
+  font-size: v.$font-size-base;
+  line-height: 18px;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.website {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  width: fit-content;
+  max-width: 100%;
+
+  color: v.$color-link;
+  font-size: v.$font-size-base;
+  font-weight: v.$font-weight-semibold;
+
+  overflow-wrap: anywhere;
+}
+
+.posts {
+  width: 100%;
+  max-width: v.$profile-grid-width;
+}
+
+.postsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: v.$profile-grid-gap;
+}
+
+.post {
+  width: 100%;
+  aspect-ratio: 1;
+
+  border: none;
+  padding: 0;
+
+  background-color: v.$color-profile-background;
+
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.emptyPosts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  padding: 64px 20px;
+
+  border-top: 1px solid v.$color-border;
+
+  text-align: center;
+
+  h2 {
+    font-size: v.$font-size-xl;
+    font-weight: v.$font-weight-bold;
+  }
+
+  p {
+    font-size: v.$font-size-base;
+    color: v.$color-text-secondary;
+  }
+}
+
+.cameraIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+
+  border: 2px solid v.$color-text;
+  border-radius: 50%;
+}
+
+.status {
+  padding: 40px;
+  text-align: center;
+}
+
+@media (max-width: 1350px) {
+  .profile {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .header {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .statistics {
+    gap: 32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .profile {
+    min-height: auto;
+    padding: 24px 16px 60px;
+  }
+
+  .header {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-bottom: 32px;
+  }
+
+  .avatarColumn {
+    padding: 0;
+  }
+
+  .statistics {
+    gap: 20px;
+    font-size: v.$font-size-base;
+  }
+
+  .topRow {
+    gap: 12px;
+  }
+}

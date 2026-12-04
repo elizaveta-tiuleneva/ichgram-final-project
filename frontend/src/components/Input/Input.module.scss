@@ -1,0 +1,36 @@
+@use '../../styles/variables' as v;
+
+.input {
+  display: block;
+  width: 100%;
+  border: 1px solid v.$color-border;
+  background-color: v.$color-input-background;
+  color: v.$color-text;
+  outline: none;
+
+  &:focus {
+    border-color: v.$color-border-focus;
+  }
+}
+
+.auth {
+  height: v.$input-height;
+  padding: 9px 8px;
+  border-radius: v.$radius-sm;
+  font-size: v.$font-size-xs;
+
+  &::placeholder {
+    color: v.$color-placeholder;
+  }
+}
+
+.reset {
+  height: 40px;
+  padding: 10px;
+  border-radius: v.$radius-md;
+  font-size: v.$font-size-base;
+
+  &::placeholder {
+    color: v.$color-placeholder-light;
+  }
+}

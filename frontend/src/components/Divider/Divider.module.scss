@@ -1,0 +1,22 @@
+@use '../../styles/variables' as v;
+
+.divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: v.$color-border;
+  }
+
+  span {
+    font-size: v.$font-size-sm;
+    font-weight: v.$font-weight-medium;
+    color: v.$color-text-secondary;
+  }
+}

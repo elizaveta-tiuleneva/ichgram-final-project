@@ -1,0 +1,27 @@
+@use '../../styles/variables' as v;
+
+.container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  border: 1px solid v.$color-border;
+  background-color: v.$color-background;
+
+  p {
+    font-size: v.$font-size-base;
+    color: v.$color-text;
+  }
+
+  a {
+    color: v.$color-primary;
+    font-weight: v.$font-weight-semibold;
+  }
+}
+
+@media (max-width: v.$breakpoint-mobile) {
+  .container {
+    border: none;
+  }
+}

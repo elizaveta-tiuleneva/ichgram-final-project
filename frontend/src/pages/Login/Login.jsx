@@ -2,7 +2,11 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import PasswordInput from "../../components/PasswordInput/PasswordInput.jsx";
-import logo from "../../assets/icons/logo.svg";
+import Button from "../../components/Button/Button.jsx";
+import Input from "../../components/Input/Input.jsx";
+import Logo from "../../components/Logo/Logo.jsx";
+import Divider from "../../components/Divider/Divider.jsx";
+import AuthSwitch from "../../components/AuthSwitch/AuthSwitch.jsx";
 import phones from "../../assets/images/login-phones.png";
 import styles from "./Login.module.scss";
 
@@ -46,10 +50,10 @@ function Login() {
 
         <div className={styles.auth}>
           <div className={styles.loginBox}>
-            <img src={logo} alt="ICHgram" className={styles.logo} />
+            <Logo variant="login" />
 
             <form className={styles.form} onSubmit={handleSubmit}>
-              <input
+              <Input
                 type="text"
                 name="identifier"
                 placeholder="Username, or email"
@@ -82,25 +86,24 @@ function Login() {
                 </p>
               )}
 
-              <button type="submit" disabled={isSubmitting}>
+              <Button className={styles.submit} type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Logging in..." : "Log in"}
-              </button>
+              </Button>
             </form>
 
-            <div className={styles.divider}>
-              <span>OR</span>
-            </div>
+            <Divider className={styles.divider} />
 
             <Link to="/reset-password" className={styles.forgotPassword}>
               Forgot password?
             </Link>
           </div>
 
-          <div className={styles.registerBox}>
-            <p>
-              Don't have an account? <Link to="/register">Sign up</Link>
-            </p>
-          </div>
+          <AuthSwitch
+            className={styles.registerBox}
+            text="Don't have an account?"
+            linkText="Sign up"
+            to="/register"
+          />
         </div>
       </div>
     </main>

@@ -1,0 +1,29 @@
+@use '../../styles/variables' as v;
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: v.$button-height;
+  padding: 0 16px;
+  border: none;
+  border-radius: v.$radius-lg;
+  font-size: v.$font-size-base;
+  font-weight: v.$font-weight-semibold;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: v.$disabled-opacity;
+    cursor: not-allowed;
+  }
+}
+
+.primary {
+  background-color: v.$color-primary;
+  color: v.$color-white;
+
+  &:hover:not(:disabled) {
+    background-color: v.$color-primary-hover;
+  }
+}

@@ -1,0 +1,28 @@
+@use '../../styles/variables' as v;
+
+.overlay {
+  position: fixed;
+  background-color: v.$color-overlay;
+}
+
+.modal {
+  inset: 0;
+  z-index: v.$z-index-modal-overlay;
+}
+
+.drawer {
+  inset: 0 0 0 v.$sidebar-width;
+  z-index: v.$z-index-overlay;
+}
+
+@media (max-width: 1100px) {
+  .drawer {
+    left: 72px;
+  }
+}
+
+@media (max-width: 600px) {
+  .drawer {
+    inset: 0 0 60px 0;
+  }
+}

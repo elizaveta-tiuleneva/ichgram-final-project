@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import PasswordInput from "../../components/PasswordInput/PasswordInput.jsx";
-import logo from "../../assets/icons/logo.svg";
+import Button from "../../components/Button/Button.jsx";
+import Input from "../../components/Input/Input.jsx";
+import Logo from "../../components/Logo/Logo.jsx";
+import AuthSwitch from "../../components/AuthSwitch/AuthSwitch.jsx";
 import styles from "./Register.module.scss";
 
 function Register() {
@@ -108,7 +111,7 @@ function Register() {
     <main className={styles.page}>
       <div className={styles.container}>
         <div className={styles.registerBox}>
-          <img src={logo} alt="ICHgram" className={styles.logo} />
+          <Logo variant="register" />
 
           <h2 className={styles.subtitle}>
             Sign up to see photos and videos from your friends.
@@ -116,7 +119,7 @@ function Register() {
 
           <form className={styles.form} onSubmit={handleSubmit} noValidate>
             <div className={styles.field}>
-              <input
+              <Input
                 type="email"
                 name="email"
                 placeholder="Email"
@@ -135,7 +138,7 @@ function Register() {
             </div>
 
             <div className={styles.field}>
-              <input
+              <Input
                 type="text"
                 name="fullName"
                 placeholder="Full Name"
@@ -154,7 +157,7 @@ function Register() {
             </div>
 
             <div className={styles.field}>
-              <input
+              <Input
                 type="text"
                 name="username"
                 placeholder="Username"
@@ -208,17 +211,18 @@ function Register() {
               </p>
             )}
 
-            <button type="submit" disabled={isSubmitting}>
+            <Button className={styles.submit} type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Signing up..." : "Sign up"}
-            </button>
+            </Button>
           </form>
         </div>
 
-        <div className={styles.loginBox}>
-          <p>
-            Have an account? <Link to="/login">Log in</Link>
-          </p>
-        </div>
+        <AuthSwitch
+          className={styles.loginBox}
+          text="Have an account?"
+          linkText="Log in"
+          to="/login"
+        />
       </div>
     </main>
   );

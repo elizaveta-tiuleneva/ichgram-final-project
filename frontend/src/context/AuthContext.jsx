@@ -143,6 +143,22 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const refreshUser = async () => {
+    const currentUser = await getCurrentUser();
+    const token = getActiveToken();
+
+    if (!token) {
+      throw new Error("No active session.");
+    }
+
+    saveAccount(currentUser, token);
+
+    setUser(currentUser);
+    syncAccounts();
+
+    return currentUser;
+  };
+
   const logout = async () => {
     logoutUser();
     setUser(null);
@@ -176,6 +192,7 @@ export const AuthProvider = ({ children }) => {
         register,
         login,
         switchAccount,
+        refreshUser,
         logout,
         logoutAll,
       }}

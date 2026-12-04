@@ -36,7 +36,7 @@ function Home() {
   };
 
   return (
-    <main>
+    <div>
       <h1>ICHgram</h1>
 
       <h2>Welcome, {user?.fullName}!</h2>
@@ -90,7 +90,7 @@ function Home() {
       <button type="button" onClick={logoutAll}>
         Log out of all accounts
       </button>
-    </main>
+    </div>
   );
 }
 

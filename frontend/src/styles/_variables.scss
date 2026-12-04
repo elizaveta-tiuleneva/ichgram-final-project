@@ -1,0 +1,108 @@
+// Основные цвета
+$color-white: #ffffff;
+$color-text: #262626;
+$color-text-secondary: #737373;
+
+// Фон
+$color-background: #ffffff;
+$color-input-background: #fafafa;
+$color-background-hover: #f0f0f0;
+
+// Границы
+$color-border: #dbdbdb;
+$color-border-focus: #a8a8a8;
+
+// Кнопки и ссылки
+$color-primary: #0095f6;
+$color-primary-hover: #1877f2;
+$color-link: #00376b;
+
+// Ошибки
+$color-error: #ed4956;
+$color-error-register: #ff0000;
+
+// Placeholder
+$color-placeholder: #737373;
+$color-placeholder-light: #c7c7c7;
+
+// Типографика
+$font-family: 'Roboto', sans-serif;
+
+$font-size-xs: 12px;
+$font-size-sm: 13px;
+$font-size-base: 14px;
+$font-size-md: 16px;
+$font-size-lg: 20px;
+$font-size-xl: 24px;
+
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Скругления
+$radius-xs: 1px;
+$radius-sm: 3px;
+$radius-md: 6px;
+$radius-lg: 8px;
+$radius-full: 50%;
+
+// Размеры
+$auth-card-width: 350px;
+$reset-card-width: 390px;
+$button-height: 32px;
+$input-height: 38px;
+
+// Адаптивность
+$breakpoint-mobile: 450px;
+$breakpoint-tablet: 875px;
+
+// Прозрачность
+$disabled-opacity: 0.6;
+
+// Main layout
+$sidebar-width: 244px;
+$sidebar-item-width: 220px;
+$sidebar-item-height: 48px;
+$sidebar-icon-size: 24px;
+
+$sidebar-logo-width: 97px;
+$sidebar-logo-height: 54.56px;
+
+// Footer
+$footer-height: 158px;
+$footer-link-gap: 42px;
+
+// Feed
+$post-width: 404px;
+$post-row-gap: 23.38px;
+$updates-icon-size: 82.69px;
+
+// Overlay
+$color-overlay: rgba(0, 0, 0, 0.65);
+
+// Z-index
+$z-index-overlay: 100;
+$z-index-sidebar: 110;
+$z-index-drawer: 120;
+$z-index-modal-overlay: 200;
+$z-index-modal: 210;
+
+// Profile
+$profile-grid-width: 929px;
+$profile-grid-gap: 3px;
+$profile-post-size: 307.66px;
+$profile-avatar-size: 150px;
+$profile-edit-button-width: 168.72px;
+
+// Edit profile
+$edit-profile-width: 610px;
+$edit-profile-photo-height: 88px;
+$edit-profile-photo-radius: 20px;
+$edit-profile-avatar-size: 56px;
+$edit-profile-new-photo-width: 114.05px;
+$edit-profile-save-width: 268px;
+$edit-profile-input-height: 42px;
+$edit-profile-bio-height: 62px;
+
+$color-profile-background: #efefef;

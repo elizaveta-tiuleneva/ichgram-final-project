@@ -1,0 +1,98 @@
+@use '../../styles/variables' as v;
+
+.modal {
+  width: min(400px, calc(100% - 32px));
+}
+
+.accounts {
+  padding: 8px 0;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 12px 20px;
+
+  border: none;
+  background: transparent;
+
+  color: v.$color-text;
+  text-align: left;
+
+  &:not(:disabled):hover {
+    background-color: v.$color-background-hover;
+  }
+}
+
+.accountInfo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.username {
+  font-size: v.$font-size-base;
+  font-weight: v.$font-weight-semibold;
+  overflow-wrap: anywhere;
+}
+
+.fullName {
+  color: v.$color-text-secondary;
+  font-size: v.$font-size-base;
+  overflow-wrap: anywhere;
+}
+
+.active {
+  color: v.$color-primary;
+  font-size: 20px;
+  font-weight: v.$font-weight-bold;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+
+  a,
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 48px;
+    padding: 12px 16px;
+
+    border: none;
+    border-top: 1px solid v.$color-border;
+    background: transparent;
+
+    color: v.$color-text;
+    font-size: v.$font-size-base;
+    text-decoration: none;
+
+    &:hover {
+      background-color: v.$color-background-hover;
+    }
+  }
+
+  .primary {
+    color: v.$color-primary;
+    font-weight: v.$font-weight-semibold;
+  }
+
+  .danger {
+    color: v.$color-error;
+    font-weight: v.$font-weight-semibold;
+  }
+}
+
+.error {
+  padding: 12px 20px;
+  color: v.$color-error;
+  font-size: v.$font-size-sm;
+  text-align: center;
+}

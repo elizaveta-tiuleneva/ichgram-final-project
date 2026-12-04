@@ -4,14 +4,17 @@ import Login from "./pages/Login/Login.jsx";
 import Register from "./pages/Register/Register.jsx";
 import ResetPassword from "./pages/ResetPassword/ResetPassword.jsx";
 import Home from "./pages/Home/Home.jsx";
+import Profile from "./pages/Profile/Profile.jsx";
+import EditProfile from "./pages/EditProfile/EditProfile.jsx";
 
+import MainLayout from "./layouts/MainLayout/MainLayout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { useAuth } from "./hooks/useAuth.js";
 
 import styles from "./App.module.scss";
 
 function App() {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, user } = useAuth();
 
   if (loading) {
     return <p>Loading...</p>;
@@ -30,15 +33,9 @@ function App() {
           }
         />
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+        <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/register"
-          element={<Register />}
-        />
+        <Route path="/register" element={<Register />} />
 
         <Route
           path="/reset-password"
@@ -46,12 +43,47 @@ function App() {
         />
 
         <Route
-          path="/home"
           element={
             <ProtectedRoute>
-              <Home />
+              <MainLayout />
             </ProtectedRoute>
           }
+        >
+          <Route path="/home" element={<Home />} />
+
+          <Route
+            path="/profile"
+            element={<Profile />}
+          />
+
+          <Route
+            path="/profile/:userId"
+            element={<Profile />}
+          />
+
+          <Route
+            path="/profile/edit"
+            element={
+              <EditProfile
+                key={String(user?.id || user?._id)}
+              />
+            }
+          />
+
+          <Route
+            path="/explore"
+            element={<Navigate to="/home" replace />}
+          />
+
+          <Route
+            path="/messages"
+            element={<Navigate to="/home" replace />}
+          />
+        </Route>
+
+        <Route
+          path="*"
+          element={<p>Page not found.</p>}
         />
       </Routes>
     </div>

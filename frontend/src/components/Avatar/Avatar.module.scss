@@ -1,0 +1,8 @@
+.avatar {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #fafafa;
+  border: 1px solid rgba(0, 0, 0, 0.098);
+}
