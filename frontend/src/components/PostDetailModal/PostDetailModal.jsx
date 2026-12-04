@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth.js";
+import { copyToClipboard } from "../../utils/clipboard.js";
 
 import Avatar from "../Avatar/Avatar.jsx";
 import PostMenu from "../PostMenu/PostMenu.jsx";
 import EditPostModal from "../EditPostModal/EditPostModal.jsx";
 import DeletePostModal from "../DeletePostModal/DeletePostModal.jsx";
+import Toast from "../Toast/Toast.jsx";
 
 import likeIcon from "../../assets/icons/like.svg";
 import likeActiveIcon from "../../assets/icons/like-active.svg";
@@ -28,11 +32,20 @@ function PostDetailModal({
 }) {
   const { user } = useAuth();
 
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [activeDialog, setActiveDialog] = useState(null);
+
+  const [toastMessage, setToastMessage] = useState("");
 
   const showPostMenu = activeDialog === "menu";
   const showEditModal = activeDialog === "edit";
   const showDeleteModal = activeDialog === "delete";
+
+  const closeToast = useCallback(() => {
+    setToastMessage("");
+  }, []);
 
   useEffect(() => {
     if (!post) return;
@@ -58,18 +71,9 @@ function PostDetailModal({
     return () => {
       document.body.style.overflow = previousOverflow;
 
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [
-    post,
-    onClose,
-    showPostMenu,
-    showEditModal,
-    showDeleteModal,
-  ]);
+  }, [post, onClose, showPostMenu, showEditModal, showDeleteModal]);
 
   if (!post) return null;
 
@@ -86,9 +90,9 @@ function PostDetailModal({
   const likesCount = post.likesCount ?? 0;
   const isLiked = post.isLiked ?? false;
 
-  const publicationDate = new Date(
-    post.createdAt
-  ).toLocaleDateString("en-US", {
+  const postPath = `/posts/${post._id}`;
+
+  const publicationDate = new Date(post.createdAt).toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -121,12 +125,33 @@ function PostDetailModal({
     onClose();
   };
 
+  const handleGoToPost = () => {
+    setActiveDialog(null);
+
+    if (location.pathname !== postPath) {
+      navigate(postPath);
+    }
+  };
+
+  const handleCopyLink = async () => {
+    const postUrl = new URL(postPath, window.location.origin).href;
+
+    try {
+      await copyToClipboard(postUrl);
+
+      setActiveDialog(null);
+
+      setToastMessage("Link copied to clipboard.");
+    } catch {
+      setActiveDialog(null);
+
+      setToastMessage("Unable to copy link. Please try again.");
+    }
+  };
+
   return (
     <>
-      <div
-        className={styles.overlay}
-        onClick={onClose}
-      >
+      <div className={styles.overlay} onClick={onClose}>
         <section
           className={styles.modal}
           role="dialog"
@@ -150,9 +175,7 @@ function PostDetailModal({
                 size={32}
               />
 
-              <span className={styles.username}>
-                {username}
-              </span>
+              <span className={styles.username}>{username}</span>
 
               <button
                 type="button"
@@ -160,12 +183,7 @@ function PostDetailModal({
                 aria-label="Publication options"
                 onClick={() => setActiveDialog("menu")}
               >
-                <img
-                  src={moreIcon}
-                  alt=""
-                  width={20.34}
-                  height={20.34}
-                />
+                <img src={moreIcon} alt="" width={20.34} height={20.34} />
               </button>
             </header>
 
@@ -180,14 +198,10 @@ function PostDetailModal({
 
                   <div className={styles.descriptionBody}>
                     <p>
-                      <strong>{username}</strong>{" "}
-                      {post.description}
+                      <strong>{username}</strong> {post.description}
                     </p>
 
-                    <time
-                      className={styles.date}
-                      dateTime={post.createdAt}
-                    >
+                    <time className={styles.date} dateTime={post.createdAt}>
                       {publicationDate}
                     </time>
                   </div>
@@ -204,14 +218,7 @@ function PostDetailModal({
                   onClick={() => onLike?.(post)}
                   disabled={!onLike}
                 >
-                  <img
-                    src={
-                      isLiked
-                        ? likeActiveIcon
-                        : likeIcon
-                    }
-                    alt=""
-                  />
+                  <img src={isLiked ? likeActiveIcon : likeIcon} alt="" />
                 </button>
 
                 <button
@@ -227,8 +234,7 @@ function PostDetailModal({
                   type="button"
                   className={styles.iconButton}
                   aria-label="Share publication"
-                  onClick={() => onShare?.(post)}
-                  disabled={!onShare}
+                  onClick={onShare ? () => onShare(post) : handleCopyLink}
                 >
                   <img src={shareIcon} alt="" />
                 </button>
@@ -259,9 +265,7 @@ function PostDetailModal({
 
             <form
               className={styles.commentForm}
-              onSubmit={(event) =>
-                event.preventDefault()
-              }
+              onSubmit={(event) => event.preventDefault()}
             >
               <button
                 type="button"
@@ -280,11 +284,7 @@ function PostDetailModal({
                 disabled
               />
 
-              <button
-                type="submit"
-                className={styles.publishButton}
-                disabled
-              >
+              <button type="submit" className={styles.publishButton} disabled>
                 Publish
               </button>
             </form>
@@ -296,16 +296,10 @@ function PostDetailModal({
         <PostMenu
           isOwnPost={isOwnPost}
           onClose={() => setActiveDialog(null)}
-          onEdit={
-            isOwnPost && onPostUpdated
-              ? handleEdit
-              : undefined
-          }
-          onDelete={
-            isOwnPost && onPostDeleted
-              ? handleDelete
-              : undefined
-          }
+          onEdit={isOwnPost && onPostUpdated ? handleEdit : undefined}
+          onDelete={isOwnPost && onPostDeleted ? handleDelete : undefined}
+          onGoToPost={handleGoToPost}
+          onCopyLink={handleCopyLink}
         />
       )}
 
@@ -324,6 +318,8 @@ function PostDetailModal({
           onDeleted={handlePostDeleted}
         />
       )}
+
+      <Toast message={toastMessage} onClose={closeToast} />
     </>
   );
 }

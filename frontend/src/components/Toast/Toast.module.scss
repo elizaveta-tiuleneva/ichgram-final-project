@@ -1,0 +1,52 @@
+@use "../../styles/variables" as v;
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 3000;
+
+  transform: translateX(-50%);
+
+  width: max-content;
+  max-width: calc(100% - 32px);
+
+  padding: 14px 24px;
+
+  border-radius: 8px;
+
+  background-color: #262626;
+
+  color: v.$color-white;
+
+  font-family: v.$font-family;
+  font-size: v.$font-size-base;
+  font-weight: v.$font-weight-normal;
+  line-height: 20px;
+
+  text-align: center;
+
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+
+  pointer-events: none;
+
+  animation: appear 150ms ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}

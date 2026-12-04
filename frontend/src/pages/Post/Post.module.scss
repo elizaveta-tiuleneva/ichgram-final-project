@@ -1,0 +1,49 @@
+@use "../../styles/variables" as v;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  width: 100%;
+  min-height: 70vh;
+
+  padding: 32px 24px;
+
+  color: v.$color-text;
+
+  font-family: v.$font-family;
+  font-size: v.$font-size-base;
+
+  text-align: center;
+}
+
+.title {
+  font-size: v.$font-size-xl;
+  font-weight: v.$font-weight-semibold;
+  line-height: 32px;
+}
+
+.description {
+  max-width: 400px;
+
+  color: v.$color-text-secondary;
+
+  font-size: v.$font-size-base;
+  line-height: 21px;
+}
+
+.link {
+  color: v.$color-primary;
+
+  font-size: v.$font-size-base;
+  font-weight: v.$font-weight-semibold;
+
+  text-decoration: none;
+
+  &:hover {
+    color: v.$color-primary-hover;
+  }
+}

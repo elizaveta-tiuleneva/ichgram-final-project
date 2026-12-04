@@ -6,6 +6,7 @@ import ResetPassword from "./pages/ResetPassword/ResetPassword.jsx";
 import Home from "./pages/Home/Home.jsx";
 import Profile from "./pages/Profile/Profile.jsx";
 import EditProfile from "./pages/EditProfile/EditProfile.jsx";
+import Post from "./pages/Post/Post.jsx";
 
 import MainLayout from "./layouts/MainLayout/MainLayout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
@@ -68,6 +69,11 @@ function App() {
                 key={String(user?.id || user?._id)}
               />
             }
+          />
+
+          <Route
+            path="/posts/:postId"
+            element={<Post />}
           />
 
           <Route
