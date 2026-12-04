@@ -1,0 +1,197 @@
+@use "../../styles/variables" as v;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+
+  width: 1000px;
+  max-width: 100%;
+  max-height: 90vh;
+
+  border-radius: 12px;
+  background-color: v.$color-white;
+
+  overflow: hidden;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+
+  min-height: 48px;
+  padding: 0 16px;
+
+  border-bottom: 1px solid v.$color-border;
+
+  h2 {
+    font-size: v.$font-size-md;
+    font-weight: v.$font-weight-semibold;
+    text-align: center;
+  }
+}
+
+.cancelButton,
+.doneButton {
+  width: fit-content;
+
+  padding: 8px 0;
+
+  border: none;
+  background: transparent;
+
+  font-family: v.$font-family;
+  font-size: v.$font-size-base;
+
+  cursor: pointer;
+
+  &:disabled {
+    opacity: v.$disabled-opacity;
+    cursor: default;
+  }
+}
+
+.cancelButton {
+  justify-self: start;
+
+  color: v.$color-text;
+}
+
+.doneButton {
+  justify-self: end;
+
+  color: v.$color-primary;
+  font-weight: v.$font-weight-semibold;
+
+  &:hover:not(:disabled) {
+    color: v.$color-primary-hover;
+  }
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 57.7% 42.3%;
+
+  min-height: 0;
+
+  overflow-y: auto;
+}
+
+.imageContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  aspect-ratio: 4 / 5;
+
+  background-color: #000000;
+
+  overflow: hidden;
+}
+
+.image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  padding: 16px;
+
+  border-left: 1px solid v.$color-border;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 16px;
+
+  font-size: v.$font-size-base;
+
+  strong {
+    font-weight: v.$font-weight-semibold;
+  }
+}
+
+.textarea {
+  width: 100%;
+  min-height: 220px;
+
+  padding: 0;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: v.$color-text;
+
+  font-family: v.$font-family;
+  font-size: v.$font-size-md;
+  line-height: 24px;
+
+  resize: vertical;
+
+  &::placeholder {
+    color: v.$color-placeholder;
+  }
+}
+
+.error {
+  margin-top: 12px;
+
+  color: v.$color-error;
+  font-size: v.$font-size-base;
+  line-height: 20px;
+}
+
+@media (max-width: 768px) {
+  .overlay {
+    padding: 12px;
+  }
+
+  .modal {
+    max-width: 480px;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .imageContainer {
+    aspect-ratio: 1;
+    max-height: 40vh;
+  }
+
+  .details {
+    border-left: none;
+    border-top: 1px solid v.$color-border;
+  }
+
+  .textarea {
+    min-height: 140px;
+  }
+}

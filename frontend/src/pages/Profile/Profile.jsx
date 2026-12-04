@@ -4,9 +4,12 @@ import { Camera, Link2, Settings } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth.js";
 import { getUserProfile } from "../../services/user.service.js";
+import { getUserPosts } from "../../services/post.service.js";
 
 import Avatar from "../../components/Avatar/Avatar.jsx";
 import AccountMenu from "../../components/AccountMenu/AccountMenu.jsx";
+import PostGrid from "../../components/PostGrid/PostGrid.jsx";
+import PostDetailModal from "../../components/PostDetailModal/PostDetailModal.jsx";
 
 import styles from "./Profile.module.scss";
 
@@ -20,9 +23,14 @@ function Profile() {
   const isOwnProfile = profileId === currentUserId;
 
   const [profile, setProfile] = useState(null);
+  const [posts, setPosts] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
   const [showAccountMenu, setShowAccountMenu] = useState(false);
+
+  const [selectedPost, setSelectedPost] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -30,19 +38,32 @@ function Profile() {
     async function loadProfile() {
       setLoading(true);
       setError("");
+      setSelectedPost(null);
 
       try {
-        const data = await getUserProfile(profileId);
+        const [profileData, postsData] = await Promise.all([
+          getUserProfile(profileId),
+          getUserPosts(profileId),
+        ]);
+
+        const publications = Array.isArray(postsData)
+          ? postsData
+          : postsData.posts;
+
+        if (!Array.isArray(publications)) {
+          throw new Error("Invalid publications response.");
+        }
 
         if (!cancelled) {
-          setProfile(data);
+          setProfile(profileData);
+          setPosts(publications);
         }
       } catch (error) {
         if (!cancelled) {
           setError(
             error.response?.status === 404
               ? "User not found."
-              : "Unable to load profile."
+              : "Unable to load profile.",
           );
         }
       } finally {
@@ -59,6 +80,36 @@ function Profile() {
     };
   }, [profileId, user]);
 
+  const handleOpenPost = (post) => {
+    setSelectedPost(post);
+  };
+
+  const handleClosePost = () => {
+    setSelectedPost(null);
+  };
+
+  const handlePostUpdated = (updatedPost) => {
+    setPosts((previousPosts) =>
+      previousPosts.map((post) =>
+        post._id === updatedPost._id ? { ...post, ...updatedPost } : post,
+      ),
+    );
+
+    setSelectedPost((previousPost) =>
+      previousPost?._id === updatedPost._id
+        ? { ...previousPost, ...updatedPost }
+        : previousPost,
+    );
+  };
+
+  const handlePostDeleted = (postId) => {
+    setPosts((previousPosts) =>
+      previousPosts.filter((post) => post._id !== postId),
+    );
+
+    setSelectedPost(null);
+  };
+
   if (loading) {
     return <p className={styles.status}>Loading...</p>;
   }
@@ -71,6 +122,7 @@ function Profile() {
     );
   }
 
+  const postsCount = posts.length;
   const followersCount = profile.followers?.length || 0;
   const followingCount = profile.following?.length || 0;
 
@@ -89,16 +141,11 @@ function Profile() {
 
         <div className={styles.information}>
           <div className={styles.topRow}>
-            <h1 className={styles.username}>
-              {profile.username}
-            </h1>
+            <h1 className={styles.username}>{profile.username}</h1>
 
             {isOwnProfile && (
               <>
-                <Link
-                  to="/profile/edit"
-                  className={styles.editButton}
-                >
+                <Link to="/profile/edit" className={styles.editButton}>
                   Edit profile
                 </Link>
 
@@ -116,7 +163,8 @@ function Profile() {
 
           <div className={styles.statistics}>
             <span>
-              <strong>0</strong> posts
+              <strong>{postsCount}</strong>{" "}
+              {postsCount === 1 ? "post" : "posts"}
             </span>
 
             <span>
@@ -128,47 +176,50 @@ function Profile() {
             </span>
           </div>
 
-          {profile.bio && (
-            <p className={styles.bio}>
-              {profile.bio}
-            </p>
+          {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
+
+          {profile.website && /^https?:\/\//i.test(profile.website) && (
+            <a
+              href={profile.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.website}
+            >
+              <Link2 size={14} />
+
+              {profile.website.replace(/^https?:\/\//i, "")}
+            </a>
           )}
-
-          {profile.website &&
-            /^https?:\/\//i.test(profile.website) && (
-              <a
-                href={profile.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.website}
-              >
-                <Link2 size={14} />
-
-                {profile.website.replace(/^https?:\/\//i, "")}
-              </a>
-            )}
         </div>
       </header>
 
       <div className={styles.posts}>
-        <div className={styles.emptyPosts}>
-          <div className={styles.cameraIcon}>
-            <Camera size={32} strokeWidth={1.5} />
+        {posts.length > 0 ? (
+          <PostGrid posts={posts} onPostClick={handleOpenPost} />
+        ) : (
+          <div className={styles.emptyPosts}>
+            <div className={styles.cameraIcon}>
+              <Camera size={32} strokeWidth={1.5} />
+            </div>
+
+            <h2>No posts yet</h2>
+
+            {isOwnProfile && <p>Your photos will appear here.</p>}
           </div>
-
-          <h2>No posts yet</h2>
-
-          {isOwnProfile && (
-            <p>
-              Your photos will appear here.
-            </p>
-          )}
-        </div>
+        )}
       </div>
 
       {showAccountMenu && (
-        <AccountMenu
-          onClose={() => setShowAccountMenu(false)}
+        <AccountMenu onClose={() => setShowAccountMenu(false)} />
+      )}
+
+      {selectedPost && (
+        <PostDetailModal
+          key={selectedPost._id}
+          post={selectedPost}
+          onClose={handleClosePost}
+          onPostUpdated={handlePostUpdated}
+          onPostDeleted={handlePostDeleted}
         />
       )}
     </section>

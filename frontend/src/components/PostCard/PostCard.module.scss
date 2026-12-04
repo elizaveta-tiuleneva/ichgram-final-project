@@ -1,0 +1,228 @@
+@use '../../styles/variables' as v;
+
+.card {
+  width: 100%;
+  max-width: 404px;
+  min-width: 0;
+
+  padding-bottom: 37px;
+
+  border-bottom: 1px solid v.$color-border;
+
+  color: v.$color-text;
+  font-family: v.$font-family;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  min-height: 42px;
+  padding-bottom: 8px;
+}
+
+.avatarButton {
+  display: flex;
+  flex-shrink: 0;
+
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  cursor: pointer;
+}
+
+.avatarRing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  padding: 2px;
+
+  border-radius: 50%;
+
+  background: linear-gradient(
+    45deg,
+    #feda75,
+    #fa7e1e,
+    #d62976,
+    #d300c5
+  );
+
+  img {
+    border: 1px solid v.$color-white;
+    border-radius: 50%;
+  }
+}
+
+.authorInfo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  min-width: 0;
+  padding-top: 2px;
+
+  font-size: v.$font-size-sm;
+  line-height: 16px;
+}
+
+.username {
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  color: v.$color-text;
+
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: v.$font-weight-semibold;
+
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.separator,
+.time {
+  color: v.$color-text-secondary;
+}
+
+.followButton {
+  min-width: 79px;
+
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  color: v.$color-primary;
+
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: v.$font-weight-medium;
+
+  cursor: pointer;
+
+  &:not(:disabled):hover {
+    color: v.$color-primary-hover;
+  }
+}
+
+.imageButton {
+  display: block;
+
+  width: 100%;
+  padding: 0;
+
+  border: none;
+  border-radius: v.$radius-sm;
+
+  background-color: v.$color-input-background;
+
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.image {
+  display: block;
+
+  width: 100%;
+  aspect-ratio: 4 / 5;
+
+  object-fit: cover;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  font-size: v.$font-size-sm;
+  line-height: 18px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  width: 100%;
+  min-height: 34.45px;
+
+  margin-top: 3.45px;
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 22px;
+  height: 24px;
+
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  cursor: pointer;
+
+  img {
+    display: block;
+
+    width: 20px;
+    height: 20px;
+
+    object-fit: contain;
+  }
+
+  &:not(:disabled):hover {
+    opacity: 0.65;
+  }
+}
+
+.likes {
+  margin: 4px 0 6px;
+
+  font-weight: v.$font-weight-semibold;
+}
+
+.description {
+  width: 100%;
+
+  margin: 0 0 12px;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.descriptionAuthor {
+  font-weight: v.$font-weight-semibold;
+}
+
+.moreButton,
+.commentsButton {
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  color: v.$color-text-secondary;
+
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+
+  text-align: left;
+  cursor: pointer;
+}
+
+.card button:disabled {
+  cursor: default;
+}

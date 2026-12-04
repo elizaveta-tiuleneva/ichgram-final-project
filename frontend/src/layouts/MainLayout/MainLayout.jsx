@@ -4,12 +4,14 @@ import { Outlet } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar.jsx";
 import Footer from "../../components/Footer/Footer.jsx";
 import Drawer from "../../components/Drawer/Drawer.jsx";
-import Modal from "../../components/Modal/Modal.jsx";
+
+import CreatePostModal from "../../components/CreatePostModal/CreatePostModal.jsx";
 
 import styles from "./MainLayout.module.scss";
 
 function MainLayout() {
   const [activePanel, setActivePanel] = useState(null);
+  const [postsVersion, setPostsVersion] = useState(0);
 
   function togglePanel(panel) {
     setActivePanel((previous) =>
@@ -21,6 +23,10 @@ function MainLayout() {
     setActivePanel(null);
   }
 
+  function refreshPosts() {
+    setPostsVersion((previous) => previous + 1);
+  }
+
   return (
     <div className={styles.layout}>
       <Sidebar
@@ -29,7 +35,12 @@ function MainLayout() {
       />
 
       <main className={styles.main}>
-        <Outlet />
+        <Outlet
+          context={{
+            postsVersion,
+            refreshPosts,
+          }}
+        />
       </main>
 
       <Footer
@@ -65,14 +76,10 @@ function MainLayout() {
       )}
 
       {activePanel === "create" && (
-        <Modal
-          title="Create new post"
+        <CreatePostModal
           onClose={closePanel}
-        >
-          <div className={styles.createContent}>
-            <p>Create a publication</p>
-          </div>
-        </Modal>
+          onCreated={refreshPosts}
+        />
       )}
     </div>
   );

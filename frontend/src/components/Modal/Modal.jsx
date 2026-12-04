@@ -11,13 +11,21 @@ function Modal({
   children,
   onClose,
   className = "",
+  headerAction = null,
+  showCloseButton = true,
+  headerClassName = "",
+  contentClassName = "",
+  overlayVariant = "modal",
 }) {
   const titleId = useId();
   const dialogRef = useDialog(onClose);
 
   return createPortal(
     <>
-      <Overlay onClose={onClose} variant="modal" />
+      <Overlay
+        onClose={onClose}
+        variant={overlayVariant}
+      />
 
       <section
         ref={dialogRef}
@@ -27,20 +35,28 @@ function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <header className={styles.header}>
+        <header
+          className={`${styles.header} ${headerClassName}`}
+        >
           <h2 id={titleId}>{title}</h2>
 
-          <button
-            type="button"
-            className={styles.close}
-            aria-label="Close modal"
-            onClick={onClose}
-          >
-            ×
-          </button>
+          {headerAction}
+
+          {showCloseButton && (
+            <button
+              type="button"
+              className={styles.close}
+              aria-label="Close modal"
+              onClick={onClose}
+            >
+              ×
+            </button>
+          )}
         </header>
 
-        <div className={styles.content}>
+        <div
+          className={`${styles.content} ${contentClassName}`}
+        >
           {children}
         </div>
       </section>

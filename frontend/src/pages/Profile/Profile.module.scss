@@ -158,31 +158,6 @@
   max-width: v.$profile-grid-width;
 }
 
-.postsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: v.$profile-grid-gap;
-}
-
-.post {
-  width: 100%;
-  aspect-ratio: 1;
-
-  border: none;
-  padding: 0;
-
-  background-color: v.$color-profile-background;
-
-  overflow: hidden;
-
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
 .emptyPosts {
   display: flex;
   flex-direction: column;

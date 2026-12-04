@@ -15,14 +15,21 @@
   z-index: v.$z-index-overlay;
 }
 
+.post {
+  inset: 0 0 0 v.$sidebar-width;
+  z-index: v.$z-index-modal-overlay;
+}
+
 @media (max-width: 1100px) {
-  .drawer {
+  .drawer,
+  .post {
     left: 72px;
   }
 }
 
 @media (max-width: 600px) {
-  .drawer {
+  .drawer,
+  .post {
     inset: 0 0 60px 0;
   }
 }

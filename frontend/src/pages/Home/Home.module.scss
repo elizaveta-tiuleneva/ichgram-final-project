@@ -1,0 +1,110 @@
+@use '../../styles/variables' as v;
+
+.home {
+  width: 100%;
+  min-width: 0;
+
+  padding: 58px 32px 0 78px;
+
+  font-family: v.$font-family;
+}
+
+.feed {
+  display: grid;
+
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 404px)
+  );
+
+  column-gap: 40px;
+  row-gap: 24px;
+
+  width: 100%;
+  max-width: 848px;
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 16px;
+
+  min-height: 300px;
+
+  color: v.$color-text-secondary;
+
+  font-size: v.$font-size-base;
+  text-align: center;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+
+  border: 2px solid v.$color-border;
+  border-top-color: v.$color-primary;
+  border-radius: 50%;
+
+  animation: spin 0.8s linear infinite;
+}
+
+.error {
+  color: v.$color-error;
+}
+
+.retryButton {
+  min-height: v.$button-height;
+
+  padding: 7px 16px;
+
+  border: none;
+  border-radius: v.$radius-lg;
+
+  background-color: v.$color-primary;
+  color: v.$color-white;
+
+  font-size: v.$font-size-base;
+  font-weight: v.$font-weight-semibold;
+
+  cursor: pointer;
+
+  &:hover {
+    background-color: v.$color-primary-hover;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1100px) {
+  .home {
+    padding: 40px 24px 0;
+  }
+
+  .feed {
+    column-gap: 24px;
+  }
+}
+
+@media (max-width: 875px) {
+  .home {
+    padding: 24px 16px 0;
+  }
+
+  .feed {
+    grid-template-columns: minmax(0, 404px);
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
