@@ -17,7 +17,20 @@ import {
   uploadSingleImage,
 } from "../middleware/upload.middleware.js";
 
+import {
+  likePost, unlikePost, getLikes, getComments, createComment, deleteComment, likeComment, unlikeComment,
+} from "../controllers/interaction.controller.js";
+
 const router = Router();
+
+router.post("/:id/like", authenticate, likePost);
+router.delete("/:id/like", authenticate, unlikePost);
+router.get("/:id/likes", authenticate, getLikes);
+router.get("/:id/comments", authenticate, getComments);
+router.post("/:id/comments", authenticate, createComment);
+router.delete("/:id/comments/:commentId", authenticate, deleteComment);
+router.post("/:id/comments/:commentId/like", authenticate, likeComment);
+router.delete("/:id/comments/:commentId/like", authenticate, unlikeComment);
 
 // Создание публикации
 router.post(

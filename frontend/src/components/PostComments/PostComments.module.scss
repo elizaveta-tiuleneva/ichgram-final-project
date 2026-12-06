@@ -1,0 +1,158 @@
+@use "../../styles/variables" as v;
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+
+  margin-top: 22px;
+}
+
+.comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+
+  > img {
+    flex-shrink: 0;
+  }
+}
+
+.avatarButton,
+.username {
+  border: none;
+  padding: 0;
+
+  background: transparent;
+
+  color: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid v.$color-primary;
+    outline-offset: 2px;
+  }
+}
+
+.avatarButton {
+  display: flex;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+.username {
+  display: inline;
+
+  font: inherit;
+  font-weight: v.$font-weight-semibold;
+
+  overflow-wrap: anywhere;
+  text-align: left;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+
+  font-size: v.$font-size-base;
+  line-height: 18px;
+
+  p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    font-weight: v.$font-weight-semibold;
+  }
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+
+  margin-top: 6px;
+
+  font-size: v.$font-size-xs;
+  color: v.$color-text-secondary;
+}
+
+.likes {
+  font-weight: v.$font-weight-medium;
+}
+
+.commentLike,
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  min-width: 20px;
+  min-height: 20px;
+
+  padding: 2px;
+
+  border: none;
+  background: transparent;
+
+  color: v.$color-text-secondary;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid v.$color-primary;
+  }
+}
+
+.commentLike {
+  margin-left: auto;
+  margin-top: 3px;
+
+  img {
+    width: 12px;
+    height: 12px;
+
+    object-fit: contain;
+  }
+}
+
+.deleteButton {
+  &:hover:not(:disabled) {
+    color: v.$color-error;
+  }
+}
+
+.status {
+  color: v.$color-text-secondary;
+  font-size: v.$font-size-base;
+}
+
+.error {
+  color: v.$color-error;
+  font-size: v.$font-size-xs;
+
+  button {
+    margin-left: 8px;
+
+    border: none;
+    background: transparent;
+
+    color: v.$color-primary;
+  }
+}

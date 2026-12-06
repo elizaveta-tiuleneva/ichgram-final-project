@@ -30,6 +30,7 @@ function PostCard({
   currentUserId,
   onOpen,
   onLike,
+  likeBusy = false,
   onFollow,
   onOpenProfile,
 }) {
@@ -131,8 +132,8 @@ function PostCard({
           <button
             type="button"
             className={styles.iconButton}
-            onClick={() => onLike?.(post._id)}
-            disabled={!onLike}
+            onClick={() => onLike?.(post)}
+            disabled={!onLike || likeBusy}
             aria-label={isLiked ? "Unlike" : "Like"}
             aria-pressed={isLiked}
           >

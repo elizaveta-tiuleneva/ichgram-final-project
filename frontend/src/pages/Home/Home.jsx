@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
+import { useOutletContext, useNavigate } from "react-router-dom";
 
+import { usePostLikes } from "../../hooks/usePostLikes.js";
+import Toast from "../../components/Toast/Toast.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
+import { setUserFollow } from "../../services/user.service.js";
 import { getFeedPosts } from "../../services/post.service.js";
 
 import PostCard from "../../components/PostCard/PostCard.jsx";
@@ -11,12 +15,16 @@ import styles from "./Home.module.scss";
 
 function Home() {
   const { user } = useAuth();
+  const { postsVersion } = useOutletContext();
+  const navigate = useNavigate();
 
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedPost, setSelectedPost] = useState(null);
+  const [followingBusy, setFollowingBusy] = useState(false);
+  const [followError, setFollowError] = useState("");
 
   const currentUserId = user?._id || user?.id;
 
@@ -63,7 +71,7 @@ function Home() {
     return () => {
       isActive = false;
     };
-  }, [currentUserId, reloadKey]);
+  }, [currentUserId, reloadKey, postsVersion]);
 
   const handleOpenPost = (post) => {
     setSelectedPost(post);
@@ -89,6 +97,8 @@ function Home() {
     );
   };
 
+  const { toggleLike, busyIds, likeError, clearLikeError } = usePostLikes(handlePostUpdated);
+
   const handlePostDeleted = (postId) => {
     setPosts((previousPosts) =>
       previousPosts.filter(
@@ -98,6 +108,26 @@ function Home() {
 
     setSelectedPost(null);
   };
+
+  async function handleFollow(authorId) {
+    if (followingBusy || !authorId || String(authorId) === String(currentUserId)) return;
+    const publication = posts.find((post) => String(post.author?._id) === String(authorId));
+    if (!publication) return;
+    setFollowingBusy(true);
+    setFollowError("");
+    try {
+      const result = await setUserFollow(authorId, !publication.isFollowing);
+      setPosts((previous) => previous.map((post) =>
+        String(post.author?._id) === String(authorId) ? { ...post, isFollowing: result.isFollowing } : post
+      ));
+      setSelectedPost((previous) => previous && String(previous.author?._id) === String(authorId)
+        ? { ...previous, isFollowing: result.isFollowing } : previous);
+    } catch (error) {
+      setFollowError(error.response?.data?.message || "Unable to update follow.");
+    } finally {
+      setFollowingBusy(false);
+    }
+  }
 
   return (
     <main className={styles.home}>
@@ -142,6 +172,10 @@ function Home() {
                   post={post}
                   currentUserId={currentUserId}
                   onOpen={handleOpenPost}
+                  onOpenProfile={(id) => id && navigate(`/profile/${id}`)}
+                  onFollow={followingBusy ? undefined : handleFollow}
+                  onLike={toggleLike}
+                  likeBusy={busyIds.includes(post._id)}
                 />
               ))}
             </section>
@@ -157,9 +191,13 @@ function Home() {
           post={selectedPost}
           onClose={handleClosePost}
           onPostUpdated={handlePostUpdated}
+          onLike={toggleLike}
+          likeBusy={busyIds.includes(selectedPost._id)}
           onPostDeleted={handlePostDeleted}
         />
       )}
+      {followError && <p role="alert" className={styles.error}>{followError}</p>}
+      <Toast message={likeError} onClose={clearLikeError} />
     </main>
   );
 }

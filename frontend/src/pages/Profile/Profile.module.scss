@@ -238,3 +238,22 @@
     gap: 12px;
   }
 }
+.followButton {
+  min-width: 100px;
+  height: v.$button-height;
+  padding: 0 16px;
+  border: 0;
+  border-radius: v.$radius-lg;
+  background: v.$color-primary;
+  color: v.$color-white;
+  font-size: v.$font-size-base;
+  font-weight: v.$font-weight-semibold;
+  &:hover:not(:disabled) { background: v.$color-primary-hover; }
+  &:disabled { opacity: v.$disabled-opacity; }
+}
+.following {
+  background: v.$color-profile-background;
+  color: v.$color-text;
+  &:hover:not(:disabled) { background: v.$color-border; }
+}
+.followError { color: v.$color-error; font-size: v.$font-size-sm; margin-bottom: 12px; }

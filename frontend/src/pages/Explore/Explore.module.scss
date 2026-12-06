@@ -1,0 +1,15 @@
+@use "../../styles/variables" as v;
+.page {
+  width: 100%;
+  max-width: 1196px;
+  margin-inline: auto;
+  padding: 88px 24px 60px;
+}
+.page > div:first-child { max-width: 960px; margin-inline: auto; }
+.status {
+  padding: 40px;
+  text-align: center;
+  color: v.$color-text-secondary;
+  button { border: none; background: transparent; color: v.$color-primary; }
+}
+@media (max-width: 768px) { .page { padding: 24px 8px 40px; } }

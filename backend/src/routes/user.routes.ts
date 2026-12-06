@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getProfile,
+  search,
   updateProfile,
   uploadAvatar,
   removeAvatar,
@@ -9,6 +10,8 @@ import {
 
 import { authenticate } from "../middleware/auth.middleware.js";
 import { uploadSingleImage } from "../middleware/upload.middleware.js";
+
+import { follow, unfollow } from "../controllers/follow.controller.js";
 
 const router = Router();
 
@@ -26,6 +29,11 @@ router.delete(
   authenticate,
   removeAvatar,
 );
+
+router.get("/search", authenticate, search);
+
+router.put("/:id/follow", authenticate, follow);
+router.delete("/:id/follow", authenticate, unfollow);
 
 router.get("/:id", authenticate, getProfile);
 

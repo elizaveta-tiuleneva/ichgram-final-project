@@ -16,12 +16,12 @@
 
 .modal {
   display: grid;
-  grid-template-columns: minmax(0, 58%) minmax(0, 42%);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 425px);
 
   width: 1050px;
   max-width: 100%;
 
-  height: 700px;
+  height: 724px;
   max-height: calc(100dvh - 48px);
 
   background-color: v.$color-white;
@@ -70,8 +70,8 @@
 
   flex-shrink: 0;
 
-  min-height: 60px;
-  padding: 14px 16px;
+  min-height: 52px;
+  padding: 9px 12px;
 
   border-bottom: 1px solid v.$color-border;
 }
@@ -81,6 +81,60 @@
   font-weight: v.$font-weight-semibold;
 
   overflow-wrap: anywhere;
+}
+
+.profileButton {
+  border: none;
+  padding: 0;
+
+  color: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid v.$color-primary;
+    outline-offset: 2px;
+  }
+}
+
+.username.profileButton {
+  display: inline;
+
+  background: transparent;
+
+  font-family: inherit;
+  font-weight: v.$font-weight-semibold;
+  text-align: left;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+
+.avatarRing {
+  flex: 0 0 34px;
+
+  display: grid;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius: 50%;
+
+  background: linear-gradient(
+    40deg,
+    #ffc600,
+    #ff0069,
+    #d300c5
+  );
+
+  > img {
+    outline: 2px solid #fff;
+  }
 }
 
 .menuButton {
@@ -109,7 +163,7 @@
   flex: 1;
 
   min-height: 0;
-  padding: 16px;
+  padding: 12px 14px;
 
   overflow-y: auto;
 }
@@ -128,7 +182,7 @@
   min-width: 0;
 
   font-size: v.$font-size-base;
-  line-height: 20px;
+  line-height: 16px;
 
   p {
     white-space: pre-wrap;
@@ -143,7 +197,7 @@
 .date {
   display: block;
 
-  margin-top: 8px;
+  margin-top: 6px;
 
   color: v.$color-text-secondary;
   font-size: v.$font-size-xs;
@@ -152,7 +206,7 @@
 .bottom {
   flex-shrink: 0;
 
-  padding: 12px 16px;
+  padding: 12px 15px;
 
   border-top: 1px solid v.$color-border;
 }
@@ -200,10 +254,6 @@
   }
 }
 
-.saveButton {
-  margin-left: auto;
-}
-
 .likes {
   margin-bottom: 6px;
 
@@ -226,7 +276,7 @@
   flex-shrink: 0;
 
   min-height: 54px;
-  padding: 12px 16px;
+  padding: 12px 15px;
 
   border-top: 1px solid v.$color-border;
 }
@@ -269,8 +319,34 @@
   cursor: pointer;
 
   &:disabled {
-    color: #b3dbff;
+    color: v.$color-primary;
     cursor: default;
+  }
+}
+
+.commentError {
+  padding: 8px 16px;
+
+  color: v.$color-error;
+  font-size: v.$font-size-xs;
+}
+
+.emojiPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  padding: 8px 16px;
+
+  border-top: 1px solid v.$color-border;
+
+  button {
+    padding: 4px;
+
+    border: none;
+    background: transparent;
+
+    font-size: 20px;
   }
 }
 
@@ -292,5 +368,9 @@
 
   .details {
     border-left: none;
+  }
+
+  .commentForm {
+    padding-right: 15px;
   }
 }

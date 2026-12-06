@@ -2,6 +2,11 @@ import mongoose from "mongoose";
 
 import Post from "../models/Post.js";
 import User from "../models/User.js";
+import Like from "../models/Like.js";
+import Comment from "../models/Comment.js";
+import CommentLike from "../models/CommentLike.js";
+import Notification from "../models/Notification.js";
+import { getPostStats } from "./interaction.service.js";
 
 import {
   uploadImage,
@@ -36,7 +41,12 @@ const removeImageSafely = async (
   }
 };
 
-const formatPost = async (postId: string) => {
+const getFollowing = async (viewerId: string) => {
+  const viewer = await User.findById(viewerId).select("following").lean();
+  return new Set((viewer?.following || []).map(String));
+};
+
+const formatPost = async (postId: string, viewerId: string) => {
   const post = await Post.findById(postId)
     .populate<{ author: PopulatedAuthor | null }>(
       "author",
@@ -48,8 +58,12 @@ const formatPost = async (postId: string) => {
     throw new Error("Post not found");
   }
 
+  const stats = await getPostStats([String(post._id)], viewerId);
+
   return {
     ...post,
+    ...stats.get(String(post._id)),
+    isFollowing: (await getFollowing(viewerId)).has(String(post.author?._id)),
     image: await getImageUrl(post.image),
     author: post.author
       ? {
@@ -85,11 +99,11 @@ export const createPost = async (
     throw error;
   });
 
-  return formatPost(String(post._id));
+  return formatPost(String(post._id), userId);
 };
 
 // Получение всех публикаций для главной ленты
-export const getFeedPosts = async () => {
+export const getFeedPosts = async (viewerId: string) => {
   const posts = await Post.find()
     .sort({ createdAt: -1 })
     .populate<{ author: PopulatedAuthor | null }>(
@@ -98,9 +112,14 @@ export const getFeedPosts = async () => {
     )
     .lean();
 
+  const stats = await getPostStats(posts.map((post) => String(post._id)), viewerId);
+
+  const following = await getFollowing(viewerId);
   return Promise.all(
     posts.map(async (post) => ({
       ...post,
+      ...stats.get(String(post._id)),
+      isFollowing: following.has(String(post.author?._id)),
       image: await getImageUrl(post.image),
       author: post.author
         ? {
@@ -113,7 +132,7 @@ export const getFeedPosts = async () => {
 };
 
 // Получение публикаций конкретного пользователя
-export const getUserPosts = async (userId: string) => {
+export const getUserPosts = async (userId: string, viewerId: string) => {
   validateId(userId);
 
   const userExists = await User.exists({ _id: userId });
@@ -130,9 +149,14 @@ export const getUserPosts = async (userId: string) => {
     )
     .lean();
 
+  const stats = await getPostStats(posts.map((post) => String(post._id)), viewerId);
+
+  const following = await getFollowing(viewerId);
   return Promise.all(
     posts.map(async (post) => ({
       ...post,
+      ...stats.get(String(post._id)),
+      isFollowing: following.has(String(post.author?._id)),
       image: await getImageUrl(post.image),
       author: post.author
         ? {
@@ -145,10 +169,10 @@ export const getUserPosts = async (userId: string) => {
 };
 
 // Получение одной публикации
-export const getPostById = async (postId: string) => {
+export const getPostById = async (postId: string, viewerId: string) => {
   validateId(postId);
 
-  return formatPost(postId);
+  return formatPost(postId, viewerId);
 };
 
 // Редактирование публикации
@@ -176,7 +200,7 @@ export const updatePost = async (
 
   await post.save();
 
-  return formatPost(postId);
+  return formatPost(postId, userId);
 };
 
 // Удаление публикации
@@ -198,8 +222,13 @@ export const deletePost = async (
   }
 
   await post.deleteOne();
-
-  await removeImageSafely(post.image);
+  await Promise.all([
+    Like.deleteMany({ post: postId }),
+    Comment.deleteMany({ post: postId }),
+    CommentLike.deleteMany({ post: postId }),
+    Notification.deleteMany({ post: postId }),
+    removeImageSafely(post.image),
+  ]);
 
   return {
     message: "Post deleted successfully.",

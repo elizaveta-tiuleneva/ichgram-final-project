@@ -1,7 +1,7 @@
 import api from "./api.js";
 
-export async function getUserProfile(userId) {
-  const response = await api.get(`/users/${userId}`);
+export async function getUserProfile(userId, signal) {
+  const response = await api.get(`/users/${userId}`, { signal });
   return response.data;
 }
 
@@ -30,5 +30,14 @@ export async function uploadUserAvatar(file) {
 
 export async function deleteUserAvatar() {
   const response = await api.delete("/users/me/avatar");
+  return response.data;
+}
+export async function searchUsers(query, signal) {
+  const response = await api.get("/users/search", { params: { q: query }, signal });
+  return response.data;
+}
+export async function setUserFollow(userId, following) {
+  const path = `/users/${userId}/follow`;
+  const response = following ? await api.put(path) : await api.delete(path);
   return response.data;
 }

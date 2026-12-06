@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { Response } from "express";
 
 import type { AuthRequest } from "../middleware/auth.middleware.js";
 
@@ -103,11 +103,15 @@ export const create = async (
 
 // Получение главной ленты
 export const getFeed = async (
-  _req: Request,
+  req: AuthRequest,
   res: Response
 ): Promise<void> => {
   try {
-    const posts = await getFeedPosts();
+    if (!req.userId) {
+      res.status(401).json({ message: "Unauthorized." });
+      return;
+    }
+    const posts = await getFeedPosts(req.userId);
 
     res.status(200).json(posts);
   } catch (error) {
@@ -117,7 +121,7 @@ export const getFeed = async (
 
 // Получение публикаций пользователя
 export const getByUser = async (
-  req: Request,
+  req: AuthRequest,
   res: Response
 ): Promise<void> => {
   try {
@@ -130,7 +134,11 @@ export const getByUser = async (
       return;
     }
 
-    const posts = await getUserPosts(userId);
+    if (!req.userId) {
+      res.status(401).json({ message: "Unauthorized." });
+      return;
+    }
+    const posts = await getUserPosts(userId, req.userId);
 
     res.status(200).json(posts);
   } catch (error) {
@@ -140,7 +148,7 @@ export const getByUser = async (
 
 // Получение отдельной публикации
 export const getById = async (
-  req: Request,
+  req: AuthRequest,
   res: Response
 ): Promise<void> => {
   try {
@@ -153,7 +161,11 @@ export const getById = async (
       return;
     }
 
-    const post = await getPostById(postId);
+    if (!req.userId) {
+      res.status(401).json({ message: "Unauthorized." });
+      return;
+    }
+    const post = await getPostById(postId, req.userId);
 
     res.status(200).json(post);
   } catch (error) {

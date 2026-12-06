@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
-
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth.js";
 import { copyToClipboard } from "../../utils/clipboard.js";
+import { addPostComment } from "../../services/interaction.service.js";
 
 import Avatar from "../Avatar/Avatar.jsx";
+import PostComments from "../PostComments/PostComments.jsx";
 import PostMenu from "../PostMenu/PostMenu.jsx";
 import EditPostModal from "../EditPostModal/EditPostModal.jsx";
 import DeletePostModal from "../DeletePostModal/DeletePostModal.jsx";
@@ -14,8 +15,6 @@ import Toast from "../Toast/Toast.jsx";
 import likeIcon from "../../assets/icons/like.svg";
 import likeActiveIcon from "../../assets/icons/like-active.svg";
 import commentIcon from "../../assets/icons/comment.svg";
-import shareIcon from "../../assets/icons/share.svg";
-import saveIcon from "../../assets/icons/save.svg";
 import emojiIcon from "../../assets/icons/emoji.svg";
 import moreIcon from "../../assets/icons/more.svg";
 
@@ -27,8 +26,7 @@ function PostDetailModal({
   onPostUpdated,
   onPostDeleted,
   onLike,
-  onShare,
-  onSave,
+  likeBusy = false,
 }) {
   const { user } = useAuth();
 
@@ -36,8 +34,17 @@ function PostDetailModal({
   const location = useLocation();
 
   const [activeDialog, setActiveDialog] = useState(null);
+  const [now] = useState(() => Date.now());
 
   const [toastMessage, setToastMessage] = useState("");
+  const [comments, setComments] = useState([]);
+  const [commentText, setCommentText] = useState("");
+  const [commentBusy, setCommentBusy] = useState(false);
+  const [commentsReady, setCommentsReady] = useState(false);
+  const [commentError, setCommentError] = useState("");
+  const [showEmoji, setShowEmoji] = useState(false);
+
+  const commentInputRef = useRef(null);
 
   const showPostMenu = activeDialog === "menu";
   const showEditModal = activeDialog === "edit";
@@ -71,9 +78,18 @@ function PostDetailModal({
     return () => {
       document.body.style.overflow = previousOverflow;
 
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
     };
-  }, [post, onClose, showPostMenu, showEditModal, showDeleteModal]);
+  }, [
+    post,
+    onClose,
+    showPostMenu,
+    showEditModal,
+    showDeleteModal,
+  ]);
 
   if (!post) return null;
 
@@ -92,11 +108,80 @@ function PostDetailModal({
 
   const postPath = `/posts/${post._id}`;
 
-  const publicationDate = new Date(post.createdAt).toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const timestamp = new Date(post.createdAt).getTime();
+
+  const minutes = Math.max(
+    0,
+    Math.floor((now - timestamp) / 60000)
+  );
+
+  const days = Math.floor(minutes / 1440);
+
+  const publicationDate = !Number.isFinite(timestamp)
+    ? ""
+    : minutes < 1
+      ? "now"
+      : minutes < 60
+        ? `${minutes} m.`
+        : minutes < 1440
+          ? `${Math.floor(minutes / 60)} h.`
+          : days === 1
+            ? "1 day"
+            : `${days} days`;
+
+  const handleOpenProfile = (profileId) => {
+    if (!profileId) return;
+
+    if (location.pathname !== postPath) {
+      onClose();
+    }
+
+    navigate(`/profile/${profileId}`);
+  };
+
+  const handlePublishComment = async (event) => {
+    event.preventDefault();
+
+    if (
+      !commentsReady ||
+      commentBusy ||
+      !commentText.trim()
+    ) {
+      return;
+    }
+
+    setCommentBusy(true);
+    setCommentError("");
+
+    try {
+      const result = await addPostComment(
+        post._id,
+        commentText.trim()
+      );
+
+      if (result.comment) {
+        setComments((previous) => [
+          ...previous,
+          result.comment,
+        ]);
+      }
+
+      onPostUpdated?.({
+        _id: post._id,
+        commentsCount: result.post.commentsCount,
+      });
+
+      setCommentText("");
+      setShowEmoji(false);
+    } catch (error) {
+      setCommentError(
+        error.response?.data?.message ||
+          "Unable to publish comment."
+      );
+    } finally {
+      setCommentBusy(false);
+    }
+  };
 
   const handleEdit = () => {
     if (!isOwnPost) return;
@@ -121,7 +206,9 @@ function PostDetailModal({
 
   const handlePostDeleted = (postId) => {
     setActiveDialog(null);
+
     onPostDeleted?.(postId);
+
     onClose();
   };
 
@@ -134,7 +221,10 @@ function PostDetailModal({
   };
 
   const handleCopyLink = async () => {
-    const postUrl = new URL(postPath, window.location.origin).href;
+    const postUrl = new URL(
+      postPath,
+      window.location.origin
+    ).href;
 
     try {
       await copyToClipboard(postUrl);
@@ -145,13 +235,18 @@ function PostDetailModal({
     } catch {
       setActiveDialog(null);
 
-      setToastMessage("Unable to copy link. Please try again.");
+      setToastMessage(
+        "Unable to copy link. Please try again."
+      );
     }
   };
 
   return (
     <>
-      <div className={styles.overlay} onClick={onClose}>
+      <div
+        className={styles.overlay}
+        onClick={onClose}
+      >
         <section
           className={styles.modal}
           role="dialog"
@@ -169,13 +264,28 @@ function PostDetailModal({
 
           <div className={styles.details}>
             <header className={styles.header}>
-              <Avatar
-                src={author?.avatar}
-                alt={`${username}'s avatar`}
-                size={32}
-              />
+              <button
+                type="button"
+                className={`${styles.avatarRing} ${styles.profileButton}`}
+                onClick={() => handleOpenProfile(authorId)}
+                disabled={!authorId}
+                aria-label={`Open ${username}'s profile`}
+              >
+                <Avatar
+                  src={author?.avatar}
+                  alt=""
+                  size={28}
+                />
+              </button>
 
-              <span className={styles.username}>{username}</span>
+              <button
+                type="button"
+                className={`${styles.username} ${styles.profileButton}`}
+                onClick={() => handleOpenProfile(authorId)}
+                disabled={!authorId}
+              >
+                {username}
+              </button>
 
               <button
                 type="button"
@@ -183,30 +293,72 @@ function PostDetailModal({
                 aria-label="Publication options"
                 onClick={() => setActiveDialog("menu")}
               >
-                <img src={moreIcon} alt="" width={20.34} height={20.34} />
+                <img
+                  src={moreIcon}
+                  alt=""
+                  width={20.34}
+                  height={20.34}
+                />
               </button>
             </header>
 
             <div className={styles.content}>
               {post.description && (
                 <div className={styles.description}>
-                  <Avatar
-                    src={author?.avatar}
-                    alt={`${username}'s avatar`}
-                    size={32}
-                  />
+                  <button
+                    type="button"
+                    className={`${styles.avatarRing} ${styles.profileButton}`}
+                    onClick={() =>
+                      handleOpenProfile(authorId)
+                    }
+                    disabled={!authorId}
+                    aria-label={`Open ${username}'s profile`}
+                  >
+                    <Avatar
+                      src={author?.avatar}
+                      alt=""
+                      size={28}
+                    />
+                  </button>
 
                   <div className={styles.descriptionBody}>
                     <p>
-                      <strong>{username}</strong> {post.description}
+                      <button
+                        type="button"
+                        className={`${styles.username} ${styles.profileButton}`}
+                        onClick={() =>
+                          handleOpenProfile(authorId)
+                        }
+                        disabled={!authorId}
+                      >
+                        {username}
+                      </button>
+
+                      {" "}
+                      {post.description}
                     </p>
 
-                    <time className={styles.date} dateTime={post.createdAt}>
+                    <time
+                      className={styles.date}
+                      dateTime={post.createdAt}
+                    >
                       {publicationDate}
                     </time>
                   </div>
                 </div>
               )}
+
+              <PostComments
+                postId={post._id}
+                currentUserId={currentUserId}
+                comments={comments}
+                setComments={setComments}
+                onPostUpdated={onPostUpdated}
+                actionBusy={commentBusy}
+                setActionBusy={setCommentBusy}
+                onReady={setCommentsReady}
+                onOpenProfile={handleOpenProfile}
+              />
             </div>
 
             <div className={styles.bottom}>
@@ -214,39 +366,35 @@ function PostDetailModal({
                 <button
                   type="button"
                   className={styles.iconButton}
-                  aria-label="Like publication"
+                  aria-label={
+                    isLiked
+                      ? "Unlike publication"
+                      : "Like publication"
+                  }
+                  aria-pressed={isLiked}
                   onClick={() => onLike?.(post)}
-                  disabled={!onLike}
+                  disabled={!onLike || likeBusy}
                 >
-                  <img src={isLiked ? likeActiveIcon : likeIcon} alt="" />
+                  <img
+                    src={
+                      isLiked
+                        ? likeActiveIcon
+                        : likeIcon
+                    }
+                    alt=""
+                  />
                 </button>
 
                 <button
                   type="button"
                   className={styles.iconButton}
                   aria-label="Comments"
-                  disabled
+                  onClick={() =>
+                    commentInputRef.current?.focus()
+                  }
+                  disabled={!commentsReady}
                 >
                   <img src={commentIcon} alt="" />
-                </button>
-
-                <button
-                  type="button"
-                  className={styles.iconButton}
-                  aria-label="Share publication"
-                  onClick={onShare ? () => onShare(post) : handleCopyLink}
-                >
-                  <img src={shareIcon} alt="" />
-                </button>
-
-                <button
-                  type="button"
-                  className={`${styles.iconButton} ${styles.saveButton}`}
-                  aria-label="Save publication"
-                  onClick={() => onSave?.(post)}
-                  disabled={!onSave}
-                >
-                  <img src={saveIcon} alt="" />
                 </button>
               </div>
 
@@ -263,15 +411,59 @@ function PostDetailModal({
               </time>
             </div>
 
+            {commentError && (
+              <p
+                role="alert"
+                className={styles.commentError}
+              >
+                {commentError}
+              </p>
+            )}
+
+            {showEmoji && (
+              <div className={styles.emojiPicker}>
+                {[
+                  "😀",
+                  "❤️",
+                  "😍",
+                  "🔥",
+                  "👏",
+                  "👍",
+                  "😂",
+                  "😊",
+                ].map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => {
+                      setCommentText((text) =>
+                        (text + emoji).slice(0, 1000)
+                      );
+
+                      setShowEmoji(false);
+
+                      commentInputRef.current?.focus();
+                    }}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <form
               className={styles.commentForm}
-              onSubmit={(event) => event.preventDefault()}
+              onSubmit={handlePublishComment}
             >
               <button
                 type="button"
                 className={styles.iconButton}
                 aria-label="Add emoji"
-                disabled
+                aria-expanded={showEmoji}
+                disabled={!commentsReady || commentBusy}
+                onClick={() =>
+                  setShowEmoji((value) => !value)
+                }
               >
                 <img src={emojiIcon} alt="" />
               </button>
@@ -279,13 +471,27 @@ function PostDetailModal({
               <input
                 type="text"
                 className={styles.commentInput}
-                placeholder="Add a comment..."
+                placeholder="Add comment"
                 aria-label="Comment"
-                disabled
+                ref={commentInputRef}
+                value={commentText}
+                maxLength={1000}
+                onChange={(event) =>
+                  setCommentText(event.target.value)
+                }
+                disabled={!commentsReady || commentBusy}
               />
 
-              <button type="submit" className={styles.publishButton} disabled>
-                Publish
+              <button
+                type="submit"
+                className={styles.publishButton}
+                disabled={
+                  !commentsReady ||
+                  commentBusy ||
+                  !commentText.trim()
+                }
+              >
+                {commentBusy ? "Wait..." : "Send"}
               </button>
             </form>
           </div>
@@ -296,8 +502,16 @@ function PostDetailModal({
         <PostMenu
           isOwnPost={isOwnPost}
           onClose={() => setActiveDialog(null)}
-          onEdit={isOwnPost && onPostUpdated ? handleEdit : undefined}
-          onDelete={isOwnPost && onPostDeleted ? handleDelete : undefined}
+          onEdit={
+            isOwnPost && onPostUpdated
+              ? handleEdit
+              : undefined
+          }
+          onDelete={
+            isOwnPost && onPostDeleted
+              ? handleDelete
+              : undefined
+          }
           onGoToPost={handleGoToPost}
           onCopyLink={handleCopyLink}
         />
@@ -319,7 +533,10 @@ function PostDetailModal({
         />
       )}
 
-      <Toast message={toastMessage} onClose={closeToast} />
+      <Toast
+        message={toastMessage}
+        onClose={closeToast}
+      />
     </>
   );
 }

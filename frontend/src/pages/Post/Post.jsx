@@ -5,6 +5,8 @@ import {
   useParams,
 } from "react-router-dom";
 
+import { usePostLikes } from "../../hooks/usePostLikes.js";
+import Toast from "../../components/Toast/Toast.jsx";
 import { useAuth } from "../../hooks/useAuth.js";
 import { getPostById } from "../../services/post.service.js";
 
@@ -77,6 +79,8 @@ function Post() {
     );
   };
 
+  const { toggleLike, busyIds, likeError, clearLikeError } = usePostLikes(handlePostUpdated);
+
   const handlePostDeleted = () => {
     setPost(null);
   };
@@ -120,8 +124,11 @@ function Post() {
         post={post}
         onClose={handleClose}
         onPostUpdated={handlePostUpdated}
+          onLike={toggleLike}
+          likeBusy={busyIds.includes(post._id)}
         onPostDeleted={handlePostDeleted}
       />
+      <Toast message={likeError} onClose={clearLikeError} />
     </section>
   );
 }

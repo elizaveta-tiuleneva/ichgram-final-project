@@ -163,3 +163,15 @@ export const deleteUserAvatar = async (userId: string) => {
     avatar: "",
   };
 };
+// Search only public profile fields; treat the query as literal text.
+export async function searchUsers(query: string) {
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const matches = await User.find({
+    $or: [{ username: { $regex: escaped, $options: "i" } },
+          { fullName: { $regex: escaped, $options: "i" } }],
+  }).select("username fullName avatar").sort({ username: 1, _id: 1 }).limit(30).lean();
+  return Promise.all(matches.map(async (user) => ({
+    _id: user._id, username: user.username, fullName: user.fullName,
+    avatar: await getImageUrl(user.avatar),
+  })));
+}

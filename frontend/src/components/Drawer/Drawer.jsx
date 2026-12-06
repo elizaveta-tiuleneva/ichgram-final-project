@@ -10,6 +10,7 @@ function Drawer({
   title,
   children,
   onClose,
+  variant = "default",
 }) {
   const titleId = useId();
   const dialogRef = useDialog(onClose, false);
@@ -20,7 +21,7 @@ function Drawer({
 
       <section
         ref={dialogRef}
-        className={styles.drawer}
+        className={`${styles.drawer} ${styles[variant] || ""}`}
         role="dialog"
         aria-labelledby={titleId}
         tabIndex={-1}

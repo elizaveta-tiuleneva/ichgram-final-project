@@ -4,6 +4,8 @@ import { Outlet } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar.jsx";
 import Footer from "../../components/Footer/Footer.jsx";
 import Drawer from "../../components/Drawer/Drawer.jsx";
+import SearchPanel from "../../components/SearchPanel/SearchPanel.jsx";
+import NotificationsPanel from "../../components/NotificationsPanel/NotificationsPanel.jsx";
 
 import CreatePostModal from "../../components/CreatePostModal/CreatePostModal.jsx";
 
@@ -50,17 +52,8 @@ function MainLayout() {
       />
 
       {activePanel === "search" && (
-        <Drawer title="Search" onClose={closePanel}>
-          <div className={styles.panelContent}>
-            <input
-              type="search"
-              placeholder="Search"
-              aria-label="Search users"
-              className={styles.searchInput}
-            />
-
-            <h3>Recent</h3>
-          </div>
+        <Drawer title="Search" variant="search" onClose={closePanel}>
+          <SearchPanel onClose={closePanel} />
         </Drawer>
       )}
 
@@ -69,9 +62,7 @@ function MainLayout() {
           title="Notifications"
           onClose={closePanel}
         >
-          <div className={styles.panelContent}>
-            <h3>New</h3>
-          </div>
+          <NotificationsPanel onClose={closePanel} />
         </Drawer>
       )}
 

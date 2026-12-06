@@ -3,6 +3,7 @@ import { type AuthRequest } from "../middleware/auth.middleware.js";
 
 import {
   getUserProfile,
+  searchUsers,
   updateUserProfile,
   updateUserAvatar,
   deleteUserAvatar,
@@ -238,3 +239,15 @@ export const removeAvatar = async (
     handleProfileError(error, res);
   }
 };
+export async function search(req: AuthRequest, res: Response): Promise<void> {
+  const query = req.query.q;
+  if (typeof query !== "string" || !query.trim() || query.trim().length > 80) {
+    res.status(400).json({ message: "Search must contain 1–80 characters." });
+    return;
+  }
+  try {
+    res.json(await searchUsers(query.trim()));
+  } catch (error) {
+    handleProfileError(error, res);
+  }
+}
