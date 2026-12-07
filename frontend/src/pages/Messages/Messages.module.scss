@@ -209,10 +209,7 @@
 }
 
 .bubble {
-  max-width: min(
-    397px,
-    calc(100% - 38px)
-  );
+  max-width: min(397px, calc(100% - 38px));
 
   padding: 20px 18px;
 
@@ -345,6 +342,20 @@
   padding: 8px;
 }
 
+.conversationText strong,
+.profile p {
+  overflow-wrap: anywhere;
+}
+
+.headerProfile {
+  min-width: 0;
+
+  strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 1100px) {
   .page {
     grid-template-columns:
@@ -380,7 +391,7 @@
 
   .back {
     display: block;
-
+    flex-shrink: 0;
     font-size: 24px;
   }
 
@@ -394,5 +405,34 @@
 
   .composer {
     padding-left: 16px;
+    margin: 8px 12px 12px;
+    padding: 0 12px;
+  }
+  .page {
+    grid-template-rows: minmax(0, 1fr);
+    height: 100dvh;
+    max-height: none;
+    min-height: 0;
+  }
+
+  .account {
+    min-height: 72px;
+    padding: 20px 16px;
+  }
+
+  .conversation {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-height: 500px) {
+  .page {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    height: calc(100dvh - 60px);
   }
 }

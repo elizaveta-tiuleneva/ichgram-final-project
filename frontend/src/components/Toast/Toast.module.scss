@@ -50,3 +50,9 @@
     animation: none;
   }
 }
+
+@media (max-width: 600px) {
+  .toast {
+    bottom: 76px;
+  }
+}

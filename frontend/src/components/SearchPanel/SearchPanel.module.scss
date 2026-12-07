@@ -65,3 +65,14 @@
   &:hover { background: v.$color-background-hover; }
   &:focus-visible { outline: 2px solid v.$color-primary; }
 }
+
+.user {
+  > img {
+    flex-shrink: 0;
+  }
+
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
