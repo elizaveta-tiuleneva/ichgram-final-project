@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
 import App from './App.jsx';
-import { AuthProvider } from './context/AuthContext.jsx';
+import { Provider } from 'react-redux';
+import { store } from './store/store.js';
+import AuthBootstrap from './store/AuthBootstrap.jsx';
 
 import './index.scss';
 
@@ -15,9 +17,11 @@ import '@fontsource/roboto/700.css';
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
+      <Provider store={store}>
+        <AuthBootstrap>
         <App />
-      </AuthProvider>
+      </AuthBootstrap>
+      </Provider>
     </BrowserRouter>
   </StrictMode>
 );

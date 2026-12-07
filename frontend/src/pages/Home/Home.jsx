@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { setPosts, updatePost, removePost, updateFollowing } from "../../store/slices/postsSlice.js";
 import { useOutletContext, useNavigate } from "react-router-dom";
 
 import { usePostLikes } from "../../hooks/usePostLikes.js";
@@ -18,7 +20,8 @@ function Home() {
   const { postsVersion } = useOutletContext();
   const navigate = useNavigate();
 
-  const [posts, setPosts] = useState([]);
+  const dispatch = useDispatch();
+  const posts = useSelector(state => state.posts.items);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -48,11 +51,11 @@ function Home() {
         }
 
         if (isActive) {
-          setPosts(publications);
+          dispatch(setPosts(publications));
         }
       } catch (error) {
         if (isActive) {
-          setPosts([]);
+          dispatch(setPosts([]));
 
           setError(
             error.response?.data?.message ||
@@ -71,7 +74,7 @@ function Home() {
     return () => {
       isActive = false;
     };
-  }, [currentUserId, reloadKey, postsVersion]);
+  }, [currentUserId, reloadKey, postsVersion, dispatch]);
 
   const handleOpenPost = (post) => {
     setSelectedPost(post);
@@ -82,13 +85,7 @@ function Home() {
   };
 
   const handlePostUpdated = (updatedPost) => {
-    setPosts((previousPosts) =>
-      previousPosts.map((post) =>
-        post._id === updatedPost._id
-          ? { ...post, ...updatedPost }
-          : post
-      )
-    );
+    dispatch(updatePost(updatedPost));
 
     setSelectedPost((previousPost) =>
       previousPost?._id === updatedPost._id
@@ -100,11 +97,7 @@ function Home() {
   const { toggleLike, busyIds, likeError, clearLikeError } = usePostLikes(handlePostUpdated);
 
   const handlePostDeleted = (postId) => {
-    setPosts((previousPosts) =>
-      previousPosts.filter(
-        (post) => post._id !== postId
-      )
-    );
+    dispatch(removePost(postId));
 
     setSelectedPost(null);
   };
@@ -117,9 +110,7 @@ function Home() {
     setFollowError("");
     try {
       const result = await setUserFollow(authorId, !publication.isFollowing);
-      setPosts((previous) => previous.map((post) =>
-        String(post.author?._id) === String(authorId) ? { ...post, isFollowing: result.isFollowing } : post
-      ));
+      dispatch(updateFollowing({ authorId, isFollowing: result.isFollowing }));
       setSelectedPost((previous) => previous && String(previous.author?._id) === String(authorId)
         ? { ...previous, isFollowing: result.isFollowing } : previous);
     } catch (error) {
