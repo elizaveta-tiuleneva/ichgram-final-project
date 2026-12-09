@@ -6,6 +6,13 @@ as a final project for the Web Development course at IT Career Hub.
 Users can share photos, create posts, interact with other users
 and communicate in real time.
 
+## Live Demo
+
+https://15.134.215.233
+
+The application is deployed on AWS EC2 using Docker Compose,
+Nginx and HTTPS with Let's Encrypt.
+
 ## Features
 
 - User registration, login and logout
