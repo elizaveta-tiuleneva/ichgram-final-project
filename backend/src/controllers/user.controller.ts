@@ -3,6 +3,7 @@ import { type AuthRequest } from "../middleware/auth.middleware.js";
 
 import {
   getUserProfile,
+  getConnections,
   searchUsers,
   updateUserProfile,
   updateUserAvatar,
@@ -251,3 +252,14 @@ export async function search(req: AuthRequest, res: Response): Promise<void> {
     handleProfileError(error, res);
   }
 }
+
+export const getConnectionList = (kind: "followers" | "following") =>
+  async (req: Request, res: Response): Promise<void> => {
+    try {
+      const id = req.params.id;
+      if (typeof id !== "string") throw new Error("Invalid user ID");
+      res.json(await getConnections(id, kind));
+    } catch (error) {
+      handleProfileError(error, res);
+    }
+  };

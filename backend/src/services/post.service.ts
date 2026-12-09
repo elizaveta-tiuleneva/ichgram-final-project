@@ -7,6 +7,7 @@ import Comment from "../models/Comment.js";
 import CommentLike from "../models/CommentLike.js";
 import Notification from "../models/Notification.js";
 import { getPostStats } from "./interaction.service.js";
+import { addNotification } from "./notification.service.js";
 
 import {
   uploadImage,
@@ -99,7 +100,35 @@ export const createPost = async (
     throw error;
   });
 
-  return formatPost(String(post._id), userId);
+  const postId = String(post._id);
+
+  // Уведомляем только пользователей, которые подписаны на автора.
+  // Уникальный ключ предотвращает повторное уведомление об одном посте.
+  try {
+    const followers = await User.find({
+      following: post.author,
+      _id: { $ne: post.author },
+    }).select("_id").lean();
+
+    await Promise.all(
+      followers.map((follower) => {
+        const recipientId = String(follower._id);
+        return addNotification({
+          key: `newPost:${postId}:${recipientId}`,
+          actor: String(post.author),
+          recipient: recipientId,
+          type: "newPost",
+          post: postId,
+        });
+      })
+    );
+  } catch (error) {
+    // Публикация уже сохранена. Ошибка уведомлений не должна
+    // превращать успешное создание поста в ошибку для пользователя.
+    console.error("New post notification error:", error);
+  }
+
+  return formatPost(postId, userId);
 };
 
 // Получение всех публикаций для главной ленты

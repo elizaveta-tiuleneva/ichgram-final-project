@@ -3,7 +3,7 @@ import type { Server as HttpServer } from "node:http";
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 
-import User from "../models/User.js";
+import { validSession } from "../services/session.service.js";
 
 import {
   MessageError,
@@ -54,9 +54,7 @@ export function setupMessageSocket(
         throw new Error();
       }
 
-      const exists = await User.exists({
-        _id: decoded.userId,
-      });
+      const exists = await validSession(decoded.userId, decoded.sessionVersion);
 
       if (!exists) {
         throw new Error();
@@ -65,6 +63,7 @@ export function setupMessageSocket(
       socket.data.userId =
         decoded.userId.toLowerCase();
 
+      socket.data.sessionVersion = decoded.sessionVersion;
       socket.data.expiresAt =
         decoded.exp * 1000;
 
@@ -79,13 +78,16 @@ export function setupMessageSocket(
 
     socket.join(room(userId));
 
-    const timer = setInterval(() => {
-      if (
-        Date.now() >= socket.data.expiresAt
-      ) {
+    const timer = setInterval(async () => {
+      try {
+        if (Date.now() >= socket.data.expiresAt ||
+            !(await validSession(userId, socket.data.sessionVersion))) {
+          socket.disconnect(true);
+        }
+      } catch {
         socket.disconnect(true);
       }
-    }, 1000);
+    }, 10000);
 
     socket.on("disconnect", () => {
       clearInterval(timer);
@@ -130,6 +132,11 @@ export function setupMessageSocket(
         sending = true;
 
         try {
+          if (!(await validSession(userId, socket.data.sessionVersion))) {
+            ack({ ok: false, message: "Session expired. Please log in again." });
+            socket.disconnect(true);
+            return;
+          }
           const message = await sendMessage(
             userId,
             data

@@ -175,3 +175,25 @@ export async function searchUsers(query: string) {
     avatar: await getImageUrl(user.avatar),
   })));
 }
+
+export async function getConnections(
+  userId: string,
+  kind: "followers" | "following",
+) {
+  if (!mongoose.isValidObjectId(userId)) {
+    throw new Error("Invalid user ID");
+  }
+  const user = await User.findById(userId).select(kind).lean();
+  if (!user) throw new Error("User not found");
+  const members = await User.find({ _id: { $in: user[kind] } })
+    .select("username fullName avatar")
+    .sort({ username: 1, _id: 1 })
+    .lean();
+
+  return Promise.all(members.map(async (member) => ({
+    _id: member._id,
+    username: member.username,
+    fullName: member.fullName,
+    avatar: await getImageUrl(member.avatar),
+  })));
+}

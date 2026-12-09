@@ -15,7 +15,7 @@ interface LoginData {
   password: string;
 }
 
-const generateToken = (userId: string): string => {
+const generateToken = (userId: string, sessionVersion = 0): string => {
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
@@ -26,7 +26,7 @@ const generateToken = (userId: string): string => {
     process.env.JWT_EXPIRES_IN || "7d"
   ) as SignOptions["expiresIn"];
 
-  return jwt.sign({ userId }, secret, { expiresIn });
+  return jwt.sign({ userId, sessionVersion }, secret, { expiresIn });
 };
 
 // Регистрация пользователя
@@ -56,7 +56,7 @@ export const registerUser = async (data: RegisterData) => {
     password: hashedPassword,
   });
 
-  const token = generateToken(String(user._id));
+  const token = generateToken(String(user._id), user.sessionVersion ?? 0);
 
   return {
     token,
@@ -79,7 +79,7 @@ export const loginUser = async (data: LoginData) => {
       { email: identifier },
       { username: identifier },
     ],
-  }).select("+password");
+  }).select("+password +sessionVersion");
 
   if (!user) {
     throw new Error("Invalid username, email or password");
@@ -94,7 +94,7 @@ export const loginUser = async (data: LoginData) => {
     throw new Error("Invalid username, email or password");
   }
 
-  const token = generateToken(String(user._id));
+  const token = generateToken(String(user._id), user.sessionVersion ?? 0);
 
   return {
     token,

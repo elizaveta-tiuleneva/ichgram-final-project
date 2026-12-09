@@ -8,6 +8,16 @@ import PostDetailModal from "../../components/PostDetailModal/PostDetailModal.js
 import Toast from "../../components/Toast/Toast.jsx";
 import styles from "./Explore.module.scss";
 
+// Fisher-Yates: перемешиваем копию массива, не меняя исходную ленту.
+function shufflePosts(publications) {
+  const shuffled = [...publications];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 function Explore() {
   const { user } = useAuth();
   const { postsVersion } = useOutletContext();
@@ -29,7 +39,7 @@ function Explore() {
         const data = await getFeedPosts();
         const publications = Array.isArray(data) ? data : data.posts;
         if (!Array.isArray(publications)) throw new Error("Invalid publications response.");
-        if (active) setPosts(publications);
+        if (active) setPosts(shufflePosts(publications));
       } catch (error) {
         if (active) setError(error.response?.data?.message || "Unable to load publications.");
       } finally {

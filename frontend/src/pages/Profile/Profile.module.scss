@@ -257,3 +257,13 @@
   &:hover:not(:disabled) { background: v.$color-border; }
 }
 .followError { color: v.$color-error; font-size: v.$font-size-sm; margin-bottom: 12px; }
+
+.statButton {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  &:hover { text-decoration: underline; }
+}

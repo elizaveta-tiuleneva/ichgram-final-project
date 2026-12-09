@@ -5,6 +5,9 @@ export interface IUser extends Document {
   fullName: string;
   email: string;
   password: string;
+  resetPasswordHash?: string;
+  resetPasswordExpires?: Date;
+  sessionVersion: number;
   avatar: string;
   bio: string;
   website: string;
@@ -40,6 +43,9 @@ const userSchema = new Schema<IUser>(
       required: true,
       select: false
     },
+    resetPasswordHash: { type: String, select: false },
+    resetPasswordExpires: { type: Date, select: false },
+    sessionVersion: { type: Number, default: 0, select: false },
     avatar: {
       type: String,
       default: ""

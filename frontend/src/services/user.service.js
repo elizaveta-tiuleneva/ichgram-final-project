@@ -41,3 +41,8 @@ export async function setUserFollow(userId, following) {
   const response = following ? await api.put(path) : await api.delete(path);
   return response.data;
 }
+
+export async function getConnections(userId, kind, signal) {
+  const response = await api.get(`/users/${userId}/${kind}`, { signal });
+  return response.data;
+}

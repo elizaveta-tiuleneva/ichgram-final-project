@@ -1,15 +1,16 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { validSession } from "../services/session.service.js";
 
 export interface AuthRequest extends Request {
   userId?: string;
 }
 
-export const authenticate = (
+export const authenticate = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction
-): void => {
+): Promise<void> => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -44,6 +45,10 @@ export const authenticate = (
       return;
     }
 
+    if (!(await validSession(decoded.userId, decoded.sessionVersion))) {
+      res.status(401).json({ message: "Invalid or expired session" });
+      return;
+    }
     req.userId = decoded.userId;
 
     next();

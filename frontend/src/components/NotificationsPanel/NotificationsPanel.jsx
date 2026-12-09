@@ -10,6 +10,7 @@ const messages = {
   comment: "commented on your photo.",
   commentLike: "liked your comment.",
   follow: "started following.",
+  newPost: "shared a new post.",
 };
 
 function formatTime(date) {

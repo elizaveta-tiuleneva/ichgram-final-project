@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   getProfile,
+  getConnectionList,
   search,
   updateProfile,
   uploadAvatar,
@@ -35,6 +36,8 @@ router.get("/search", authenticate, search);
 router.put("/:id/follow", authenticate, follow);
 router.delete("/:id/follow", authenticate, unfollow);
 
+router.get("/:id/followers", authenticate, getConnectionList("followers"));
+router.get("/:id/following", authenticate, getConnectionList("following"));
 router.get("/:id", authenticate, getProfile);
 
 export default router;

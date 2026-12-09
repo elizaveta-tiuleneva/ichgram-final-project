@@ -26,6 +26,7 @@ import Avatar from "../../components/Avatar/Avatar.jsx";
 import AccountMenu from "../../components/AccountMenu/AccountMenu.jsx";
 import PostGrid from "../../components/PostGrid/PostGrid.jsx";
 import PostDetailModal from "../../components/PostDetailModal/PostDetailModal.jsx";
+import ConnectionsModal from "../../components/ConnectionsModal/ConnectionsModal.jsx";
 import Toast from "../../components/Toast/Toast.jsx";
 
 import styles from "./Profile.module.scss";
@@ -65,6 +66,8 @@ function Profile() {
   const [selectedPost, setSelectedPost] =
     useState(null);
 
+  const [connections, setConnections] = useState(null);
+
   const [followBusy, setFollowBusy] =
     useState(false);
 
@@ -79,6 +82,7 @@ function Profile() {
       setError("");
       setFollowError("");
       setSelectedPost(null);
+      setConnections(null);
 
       try {
         const [
@@ -353,15 +357,16 @@ function Profile() {
                 : "posts"}
             </span>
 
-            <span>
-              <strong>{followersCount}</strong>
-              {" "}followers
-            </span>
+            <button type="button" className={styles.statButton}
+              onClick={() => setConnections("followers")}>
+              <strong>{followersCount}</strong>{" "}
+              {followersCount === 1 ? "follower" : "followers"}
+            </button>
 
-            <span>
-              <strong>{followingCount}</strong>
-              {" "}following
-            </span>
+            <button type="button" className={styles.statButton}
+              onClick={() => setConnections("following")}>
+              <strong>{followingCount}</strong>{" "}following
+            </button>
           </div>
 
           {profile.bio && (
@@ -414,6 +419,15 @@ function Profile() {
           </div>
         )}
       </div>
+
+      {connections && (
+        <ConnectionsModal
+          key={profileId + connections}
+          userId={profileId}
+          kind={connections}
+          onClose={() => setConnections(null)}
+        />
+      )}
 
       {showAccountMenu && (
         <AccountMenu
