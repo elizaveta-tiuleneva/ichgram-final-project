@@ -17,6 +17,10 @@ dotenv.config();
 
 const app = express();
 
+if (process.env.TRUST_PROXY === "1") {
+  app.set("trust proxy", 1);
+}
+
 const server = createServer(app);
 
 setupMessageSocket(server);
